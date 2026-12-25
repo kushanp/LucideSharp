@@ -298,8 +298,15 @@ GitHub Actions automatically builds and packs the library on every push to `main
 
 ### Setup
 
-1. Create an API key at [nuget.org/account/apikeys](https://www.nuget.org/account/apikeys) with **Push** scope for package `LucideSharp`.
-2. Add it as a repository secret named `NUGET_API_KEY` (**Settings → Secrets and variables → Actions**).
+Releases use [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing), so there is no API key to store or renew. It needs a policy on nuget.org (**your username → Trusted Publishing**):
+
+- **Repository Owner:** `kushanp`
+- **Repository:** `LucideSharp`
+- **Workflow File:** `ci.yml`
+- **Environment:** empty
+- **Glob pattern:** `LucideSharp`
+
+The `user` of the NuGet login step in `ci.yml` must be the nuget.org profile name that created the policy.
 
 ### Release workflow
 
