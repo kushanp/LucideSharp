@@ -5,11 +5,8 @@ internal static class LucideRenderer
     private static readonly IIconRenderer SkiaRenderer = SvgSkiaRenderer.Instance;
     private static readonly IIconRenderer ClassicRenderer = ClassicSvgRenderer.Instance;
 
-    public static Bitmap Render(IconRenderOptions options)
-    {
-        var cacheOptions = options;
-        return IconCache.GetOrAdd(cacheOptions, RenderCore);
-    }
+    /// <summary>Renders an icon, using the cache. The caller owns the returned bitmap.</summary>
+    public static Bitmap Render(IconRenderOptions options) => IconCache.GetCopy(options, RenderCore);
 
     public static Bitmap RenderWithoutCache(IconRenderOptions options) => RenderCore(options);
 

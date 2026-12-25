@@ -8,3 +8,8 @@ obj/
 .idea/
 *.DotSettings.user
 artifacts/
+
+# Local tool sessions
+/mcps/
+/terminals/
+/resume.ps1

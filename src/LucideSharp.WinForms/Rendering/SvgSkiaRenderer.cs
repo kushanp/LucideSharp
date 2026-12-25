@@ -15,7 +15,7 @@ internal sealed class SvgSkiaRenderer : IIconRenderer
         using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(svgContent));
         if (svg.Load(stream) is null || svg.Picture is null)
         {
-            return CreateFallbackBitmap(size);
+            throw new InvalidOperationException("The SVG icon could not be loaded.");
         }
 
         var bounds = svg.Picture.CullRect;
@@ -23,7 +23,6 @@ internal sealed class SvgSkiaRenderer : IIconRenderer
         var sourceHeight = Math.Max(bounds.Height, 1f);
         var scale = Math.Min(size / sourceWidth, size / sourceHeight);
 
-        var bitmap = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
         using var surface = SKSurface.Create(new SKImageInfo(size, size, SKColorType.Bgra8888, SKAlphaType.Premul));
         var canvas = surface.Canvas;
         canvas.Clear(SKColors.Transparent);
@@ -41,7 +40,7 @@ internal sealed class SvgSkiaRenderer : IIconRenderer
         using var data = image.PeekPixels();
         if (data is null)
         {
-            return CreateFallbackBitmap(size);
+            throw new InvalidOperationException("The rendered icon could not be read.");
         }
 
         var result = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
@@ -57,13 +56,5 @@ internal sealed class SvgSkiaRenderer : IIconRenderer
         }
 
         return result;
-    }
-
-    private static Bitmap CreateFallbackBitmap(int size)
-    {
-        var bitmap = new Bitmap(size, size);
-        using var graphics = Graphics.FromImage(bitmap);
-        graphics.Clear(Color.Transparent);
-        return bitmap;
     }
 }

@@ -17,6 +17,7 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   PROJECT_PATH: src/LucideSharp.WinForms/LucideSharp.WinForms.csproj
   SOLUTION_PATH: LucideSharp.slnx
+  TEST_PROJECT_PATH: tests/LucideSharp.WinForms.Tests/LucideSharp.WinForms.Tests.csproj
   ARTIFACTS_DIR: artifacts
   SYMBOL_VALIDATOR_PATH: tools/SymbolValidator/SymbolValidator.csproj
 
@@ -69,6 +70,12 @@ jobs:
           -p:Version=${{ steps.version.outputs.version }}
           -p:PackageVersion=${{ steps.version.outputs.version }}
           -p:ContinuousIntegrationBuild=true
+
+      - name: Test
+        run: >
+          dotnet test ${{ env.TEST_PROJECT_PATH }}
+          --configuration Release
+          --no-build
 
       - name: Validate symbol package
         shell: pwsh

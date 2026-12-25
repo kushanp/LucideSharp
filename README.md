@@ -2,7 +2,7 @@
 
 Beautiful [Lucide](https://lucide.dev/) SVG icons for Windows Forms — inspired by FontAwesome.Sharp, powered by SkiaSharp.
 
-LucideSharp makes it easy to use 1,700+ Lucide icons in WinForms apps with a designer-friendly `LucideIcon` control, `IconButton` / `IconToolStripButton` / `IconDropDownButton` for forms and toolbars, static rendering helpers, smart bitmap caching, and two SVG render engines.
+LucideSharp makes it easy to use 1,700+ Lucide icons in WinForms apps with a designer-friendly `LucideIcon` control, `IconButton` and tool strip controls for forms, toolbars and menus, static rendering helpers, smart bitmap caching, and two SVG render engines.
 
 ![LucideSharp WinForms sample](assets/screenshots/demo.png)
 
@@ -13,6 +13,8 @@ LucideSharp makes it easy to use 1,700+ Lucide icons in WinForms apps with a des
 - **`IconButton`** — FontAwesome.Sharp-style button with Lucide icons
 - **`IconToolStripButton`** — FontAwesome.Sharp-style tool strip button with Lucide icons
 - **`IconDropDownButton`** — FontAwesome.Sharp-style tool strip drop-down button with Lucide icons
+- **`IconToolStripSplitButton`** — tool strip split button with Lucide icons
+- **`IconToolStripMenuItem`** — menu item with Lucide icons, for drop-downs and menus
 - **Static helpers** for bitmaps, images, and preconfigured controls
 - **High-quality rendering** using **Svg.Skia + SkiaSharp** (default)
 - **Classic Svg renderer** as an alternative (`RenderEngine.ClassicSvg`)
@@ -107,6 +109,34 @@ menu.DropDownItems.Add("Option A");
 toolStrip.Items.Add(menu);
 ```
 
+### IconToolStripSplitButton and IconToolStripMenuItem
+
+A split button with its own click action and a drop-down menu of icon items:
+
+```csharp
+using LucideSharp.WinForms;
+
+var save = new IconToolStripSplitButton
+{
+    Text = "Save",
+    Kind = LucideKind.Save,
+    IconColor = Color.ForestGreen,
+    IconSize = 20,
+    DisplayStyle = ToolStripItemDisplayStyle.Image
+};
+save.ButtonClick += (_, _) => Save();
+save.DropDownItems.Add(new IconToolStripMenuItem("Save As…", LucideKind.FileDown, (_, _) => SaveAs()));
+toolStrip.Items.Add(save);
+```
+
+`IconToolStripMenuItem` also works in an `IconDropDownButton`, a `MenuStrip` or a `ContextMenuStrip`.
+
+### Icon size on tool strips
+
+Tool strip controls draw icons at `IconSize`. To scale them to the tool strip's `ImageScalingSize` instead, set `ImageScaling = ToolStripItemImageScaling.SizeToFit`.
+
+### Property mapping
+
 These button controls share the same property mapping from FontAwesome.Sharp:
 
 | FontAwesome.Sharp | LucideSharp |
@@ -198,6 +228,8 @@ This regenerates:
 - `src/LucideSharp.WinForms/LucideKind.cs`
 - `src/LucideSharp.WinForms/Data/LucideIconData.cs`
 
+Existing `LucideKind` values never change: new icons are added at the end, and icons removed from Lucide keep their value and last drawing. Applications built against an older version therefore keep showing the right icons.
+
 ## Dependencies
 
 | Package | Purpose |
@@ -218,6 +250,12 @@ This regenerates:
 
 ```bash
 dotnet build LucideSharp.slnx
+```
+
+### Run the tests
+
+```bash
+dotnet test tests/LucideSharp.WinForms.Tests
 ```
 
 ### Create the NuGet package
@@ -255,8 +293,9 @@ The workflow (`.github/workflows/ci.yml`) will:
 
 1. Build the full solution on `windows-latest` (required for WinForms + net48)
 2. Pack `LucideSharp` with the tag version (e.g. `v1.0.2` → package version `1.0.2`)
-3. Upload `.nupkg` and `.snupkg` artifacts
-4. Publish both packages to nuget.org
+3. Run the tests
+4. Upload `.nupkg` and `.snupkg` artifacts
+5. Publish both packages to nuget.org
 
 You can also trigger a build manually from the **Actions** tab via **workflow_dispatch**.
 
@@ -270,7 +309,7 @@ The sample demonstrates:
 
 - Live `LucideIcon` preview with size, color, stroke, flip, spin, and renderer switching
 - Static `Lucide.GetImage()` usage
-- `IconButton`, `IconToolStripButton`, and `IconDropDownButton` integration
+- `IconButton`, `IconToolStripButton`, `IconDropDownButton`, `IconToolStripSplitButton`, and `IconToolStripMenuItem` integration
 - Cache clearing
 
 ## Project Structure
@@ -278,7 +317,8 @@ The sample demonstrates:
 ```
 LucideSharp/
 ├── src/LucideSharp.WinForms/     # Main library (NuGet package: LucideSharp)
-│   └── Controls/                 # LucideIcon, IconButton, IconToolStripButton, IconDropDownButton
+│   └── Controls/                 # LucideIcon, IconButton and the tool strip controls
+├── tests/                       # Regression tests
 ├── tools/IconGenerator/         # Downloads Lucide icons and regenerates enum/data
 ├── tools/SymbolValidator/       # Validates NuGet symbol packages in CI
 ├── samples/WinFormsSample/      # Demo application
@@ -291,4 +331,4 @@ LucideSharp/
 
 MIT — see [LICENSE](LICENSE).
 
-Lucide icons are licensed under the [ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+Lucide icons are licensed under the [ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE), and some of them derive from Feather (MIT). The full notices are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), which is included in the NuGet package.

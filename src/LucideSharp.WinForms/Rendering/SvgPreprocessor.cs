@@ -34,8 +34,9 @@ internal static class SvgPreprocessor
         return themed;
     }
 
+    // SVG/CSS hex colors put alpha last: #RRGGBBAA.
     private static string ColorToHex(Color color) =>
         color.A < 255
-            ? $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}"
+            ? $"#{color.R:X2}{color.G:X2}{color.B:X2}{color.A:X2}"
             : $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 }

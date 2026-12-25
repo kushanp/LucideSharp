@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using LucideSharp.WinForms.Rendering;
 
 namespace LucideSharp.WinForms;
 
@@ -15,21 +14,15 @@ namespace LucideSharp.WinForms;
 [Description("A Windows Forms tool strip menu item supporting Lucide icons")]
 public class IconToolStripMenuItem : ToolStripMenuItem
 {
-    private LucideKind _kind = LucideKind.Heart;
-    private Color _iconColor = Color.Black;
-    private int _iconSize = 16;
-    private float _strokeWidth = 2f;
-    private float _rotation;
-    private FlipMode _flip = FlipMode.None;
-    private RenderEngine _renderEngine = RenderEngine.SvgSkia;
-    private Image? _ownedImage;
+    private readonly IconImage _icon;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="IconToolStripMenuItem"/> class.
     /// </summary>
     public IconToolStripMenuItem()
     {
-        UpdateImage();
+        ImageScaling = ToolStripItemImageScaling.None;
+        _icon = new IconImage(() => base.Image, image => base.Image = image);
     }
 
     /// <summary>
@@ -62,17 +55,8 @@ public class IconToolStripMenuItem : ToolStripMenuItem
     [DefaultValue(LucideKind.Heart)]
     public LucideKind Kind
     {
-        get => _kind;
-        set
-        {
-            if (_kind == value)
-            {
-                return;
-            }
-
-            _kind = value;
-            UpdateImage();
-        }
+        get => _icon.Kind;
+        set => _icon.Kind = value;
     }
 
     /// <summary>Gets or sets the icon stroke color.</summary>
@@ -80,17 +64,8 @@ public class IconToolStripMenuItem : ToolStripMenuItem
     [Description("The icon stroke color.")]
     public Color IconColor
     {
-        get => _iconColor;
-        set
-        {
-            if (_iconColor == value)
-            {
-                return;
-            }
-
-            _iconColor = value;
-            UpdateImage();
-        }
+        get => _icon.Color;
+        set => _icon.Color = value;
     }
 
     /// <summary>Gets or sets the rendered icon size in pixels.</summary>
@@ -99,18 +74,8 @@ public class IconToolStripMenuItem : ToolStripMenuItem
     [DefaultValue(16)]
     public int IconSize
     {
-        get => _iconSize;
-        set
-        {
-            var size = Math.Max(1, value);
-            if (_iconSize == size)
-            {
-                return;
-            }
-
-            _iconSize = size;
-            UpdateImage();
-        }
+        get => _icon.Size;
+        set => _icon.Size = value;
     }
 
     /// <summary>Gets or sets the SVG stroke width.</summary>
@@ -119,17 +84,8 @@ public class IconToolStripMenuItem : ToolStripMenuItem
     [DefaultValue(2f)]
     public float StrokeWidth
     {
-        get => _strokeWidth;
-        set
-        {
-            if (_strokeWidth.Equals(value))
-            {
-                return;
-            }
-
-            _strokeWidth = value;
-            UpdateImage();
-        }
+        get => _icon.StrokeWidth;
+        set => _icon.StrokeWidth = value;
     }
 
     /// <summary>Gets or sets the icon rotation in degrees.</summary>
@@ -138,18 +94,8 @@ public class IconToolStripMenuItem : ToolStripMenuItem
     [DefaultValue(0f)]
     public float Rotation
     {
-        get => _rotation;
-        set
-        {
-            var v = value % 360f;
-            if (_rotation.Equals(v))
-            {
-                return;
-            }
-
-            _rotation = v;
-            UpdateImage();
-        }
+        get => _icon.Rotation;
+        set => _icon.Rotation = value;
     }
 
     /// <summary>Gets or sets the flip mode.</summary>
@@ -158,17 +104,8 @@ public class IconToolStripMenuItem : ToolStripMenuItem
     [DefaultValue(FlipMode.None)]
     public FlipMode Flip
     {
-        get => _flip;
-        set
-        {
-            if (_flip == value)
-            {
-                return;
-            }
-
-            _flip = value;
-            UpdateImage();
-        }
+        get => _icon.Flip;
+        set => _icon.Flip = value;
     }
 
     /// <summary>Gets or sets the SVG rendering engine.</summary>
@@ -177,17 +114,21 @@ public class IconToolStripMenuItem : ToolStripMenuItem
     [DefaultValue(RenderEngine.SvgSkia)]
     public RenderEngine RenderEngine
     {
-        get => _renderEngine;
-        set
-        {
-            if (_renderEngine == value)
-            {
-                return;
-            }
+        get => _icon.RenderEngine;
+        set => _icon.RenderEngine = value;
+    }
 
-            _renderEngine = value;
-            UpdateImage();
-        }
+    /// <summary>
+    /// Gets or sets whether the icon is scaled to the tool strip's <see cref="ToolStrip.ImageScalingSize"/>.
+    /// Defaults to <see cref="ToolStripItemImageScaling.None"/> so that <see cref="IconSize"/> is respected.
+    /// </summary>
+    [Category("Appearance")]
+    [Description("Whether the icon is scaled to fit the tool strip instead of using IconSize.")]
+    [DefaultValue(ToolStripItemImageScaling.None)]
+    public new ToolStripItemImageScaling ImageScaling
+    {
+        get => base.ImageScaling;
+        set => base.ImageScaling = value;
     }
 
     /// <summary>
@@ -208,7 +149,7 @@ public class IconToolStripMenuItem : ToolStripMenuItem
     public bool ShouldSerializeImage() => false;
 
     /// <summary>Returns whether <see cref="IconColor"/> should be serialized.</summary>
-    private bool ShouldSerializeIconColor() => _iconColor != Color.Black;
+    private bool ShouldSerializeIconColor() => IconColor != Color.Black;
 
     /// <summary>Resets <see cref="IconColor"/> to its default value.</summary>
     private void ResetIconColor() => IconColor = Color.Black;
@@ -218,41 +159,9 @@ public class IconToolStripMenuItem : ToolStripMenuItem
     {
         if (disposing)
         {
-            DisposeOwnedImage();
+            _icon.Dispose();
         }
 
         base.Dispose(disposing);
-    }
-
-    private void UpdateImage()
-    {
-        var previous = _ownedImage;
-        _ownedImage = Lucide.GetImage(
-            _kind,
-            _iconSize,
-            _iconColor,
-            _strokeWidth,
-            _rotation,
-            _flip,
-            _renderEngine);
-
-        base.Image = _ownedImage;
-        previous?.Dispose();
-    }
-
-    private void DisposeOwnedImage()
-    {
-        if (_ownedImage is null)
-        {
-            return;
-        }
-
-        if (ReferenceEquals(base.Image, _ownedImage))
-        {
-            base.Image = null;
-        }
-
-        _ownedImage.Dispose();
-        _ownedImage = null;
     }
 }

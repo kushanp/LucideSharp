@@ -8,8 +8,9 @@ namespace LucideSharp.WinForms;
 public static class Lucide
 {
     /// <summary>
-    /// Renders a Lucide icon to a cached bitmap.
+    /// Renders a Lucide icon to a bitmap, using the internal cache. The caller owns the returned bitmap.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="iconSize"/> is less than 1.</exception>
     public static Bitmap GetBitmap(
         LucideKind kind,
         int iconSize = 24,
@@ -19,13 +20,19 @@ public static class Lucide
         FlipMode flip = FlipMode.None,
         RenderEngine renderEngine = RenderEngine.SvgSkia)
     {
+        if (iconSize < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(iconSize), iconSize, "The icon size must be at least 1 pixel.");
+        }
+
         var options = new IconRenderOptions(kind, iconSize, foreColor, strokeWidth, rotation, flip, renderEngine);
-        return (Bitmap)LucideRenderer.Render(options).Clone();
+        return LucideRenderer.Render(options);
     }
 
     /// <summary>
-    /// Renders a Lucide icon to an <see cref="Image"/>.
+    /// Renders a Lucide icon to an <see cref="Image"/>. The caller owns the returned image.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="iconSize"/> is less than 1.</exception>
     public static Image GetImage(
         LucideKind kind,
         int iconSize = 24,

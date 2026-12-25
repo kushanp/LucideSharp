@@ -20,6 +20,7 @@ public class LucideIcon : Control
     private FlipMode _flip = FlipMode.None;
     private RenderEngine _renderEngine = RenderEngine.SvgSkia;
     private bool _spin;
+    private float _spinAngle;
     private readonly System.Windows.Forms.Timer _spinTimer;
     private Bitmap? _cachedBitmap;
 
@@ -38,7 +39,7 @@ public class LucideIcon : Control
         _spinTimer = new System.Windows.Forms.Timer { Interval = 16 };
         _spinTimer.Tick += (_, _) =>
         {
-            _rotation = (_rotation + 6f) % 360f;
+            _spinAngle = (_spinAngle + 6f) % 360f;
             Invalidate();
         };
     }
@@ -90,17 +91,7 @@ public class LucideIcon : Control
     public override Color ForeColor
     {
         get => base.ForeColor == default ? Color.Black : base.ForeColor;
-        set
-        {
-            if (base.ForeColor == value)
-            {
-                return;
-            }
-
-            base.ForeColor = value;
-            RefreshBitmap();
-            Invalidate();
-        }
+        set => base.ForeColor = value;
     }
 
     /// <summary>Gets or sets the SVG stroke width.</summary>
@@ -132,7 +123,7 @@ public class LucideIcon : Control
         get => _rotation;
         set
         {
-            if (_spin || _rotation.Equals(value))
+            if (_rotation.Equals(value))
             {
                 return;
             }
@@ -143,7 +134,9 @@ public class LucideIcon : Control
         }
     }
 
-    /// <summary>Gets or sets whether the icon should spin continuously.</summary>
+    /// <summary>
+    /// Gets or sets whether the icon should spin continuously, starting from <see cref="Rotation"/>.
+    /// </summary>
     [Category("Behavior")]
     [Description("When enabled, the icon spins continuously.")]
     [DefaultValue(false)]
@@ -165,8 +158,7 @@ public class LucideIcon : Control
             else
             {
                 _spinTimer.Stop();
-                _rotation = 0f;
-                RefreshBitmap();
+                _spinAngle = 0f;
             }
 
             Invalidate();
@@ -213,6 +205,18 @@ public class LucideIcon : Control
         }
     }
 
+    /// <inheritdoc />
+    protected override void OnForeColorChanged(EventArgs e)
+    {
+        // Also raised when the color is inherited and the parent (or its color) changes.
+        // OnPaint renders the icon again in the new color.
+        _cachedBitmap?.Dispose();
+        _cachedBitmap = null;
+
+        base.OnForeColorChanged(e);
+        Invalidate();
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
@@ -234,11 +238,11 @@ public class LucideIcon : Control
         var x = (Width - _cachedBitmap.Width) / 2f;
         var y = (Height - _cachedBitmap.Height) / 2f;
 
-        if (_spin && !_rotation.Equals(0f))
+        if (!_spinAngle.Equals(0f))
         {
             var state = e.Graphics.Save();
             e.Graphics.TranslateTransform(Width / 2f, Height / 2f);
-            e.Graphics.RotateTransform(_rotation);
+            e.Graphics.RotateTransform(_spinAngle);
             e.Graphics.TranslateTransform(-Width / 2f, -Height / 2f);
             e.Graphics.DrawImage(_cachedBitmap, x, y);
             e.Graphics.Restore(state);
@@ -271,10 +275,10 @@ public class LucideIcon : Control
             _iconSize,
             ForeColor,
             _strokeWidth,
-            _spin ? 0f : _rotation,
+            _rotation,
             _flip,
             _renderEngine);
 
-        _cachedBitmap = (Bitmap)LucideRenderer.Render(options).Clone();
+        _cachedBitmap = LucideRenderer.Render(options);
     }
 }
