@@ -111,7 +111,7 @@ public class ControlTests
     }
 
     /// <summary>Windows Forms controls need a single-threaded apartment; xUnit threads are not.</summary>
-    private static void RunSta(Action action)
+    internal static void RunSta(Action action)
     {
         ExceptionDispatchInfo? error = null;
         var thread = new Thread(() =>

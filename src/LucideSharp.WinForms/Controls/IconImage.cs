@@ -9,21 +9,32 @@ internal sealed class IconImage : IDisposable
     private readonly Func<Image?> _getControlImage;
     private readonly Action<Image?> _setControlImage;
 
-    private LucideKind _kind = LucideKind.Heart;
-    private Color _color = Color.Black;
-    private int _size = 16;
+    private LucideKind _kind;
+    private Color _color;
+    private int _size;
     private float _strokeWidth = 2f;
     private float _rotation;
     private FlipMode _flip = FlipMode.None;
     private RenderEngine _renderEngine = RenderEngine.SvgSkia;
     private Image? _ownedImage;
 
-    public IconImage(Func<Image?> getControlImage, Action<Image?> setControlImage)
+    public IconImage(
+        Func<Image?> getControlImage,
+        Action<Image?> setControlImage,
+        LucideKind kind = LucideKind.Heart,
+        Color? color = null,
+        int size = 16)
     {
+        _kind = kind;
+        _color = color ?? Color.Black;
+        _size = size;
         _getControlImage = getControlImage;
         _setControlImage = setControlImage;
         Update();
     }
+
+    /// <summary>Whether the control still shows this icon rather than an image assigned by the application.</summary>
+    public bool IsShown => _ownedImage is not null && ReferenceEquals(_getControlImage(), _ownedImage);
 
     public LucideKind Kind
     {
@@ -74,7 +85,7 @@ internal sealed class IconImage : IDisposable
             return;
         }
 
-        if (ReferenceEquals(_getControlImage(), _ownedImage))
+        if (IsShown)
         {
             _setControlImage(null);
         }

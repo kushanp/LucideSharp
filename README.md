@@ -15,6 +15,7 @@ LucideSharp makes it easy to use 1,700+ Lucide icons in WinForms apps with a des
 - **`IconDropDownButton`** — FontAwesome.Sharp-style tool strip drop-down button with Lucide icons
 - **`IconToolStripSplitButton`** — tool strip split button with Lucide icons
 - **`IconToolStripMenuItem`** — menu item with Lucide icons, for drop-downs and menus
+- **`LucideMenuIcons`** — adds icons to the ordinary menu items you already have, with one shared color and size
 - **Static helpers** for bitmaps, images, and preconfigured controls
 - **High-quality rendering** using **Svg.Skia + SkiaSharp** (default)
 - **Classic Svg renderer** as an alternative (`RenderEngine.ClassicSvg`)
@@ -130,6 +131,25 @@ toolStrip.Items.Add(save);
 ```
 
 `IconToolStripMenuItem` also works in an `IconDropDownButton`, a `MenuStrip` or a `ContextMenuStrip`.
+
+### LucideMenuIcons
+
+Adds icons to ordinary `ToolStripMenuItem`s in a `MenuStrip` or `ContextMenuStrip`, without changing their type. Drop the component on a form and set **Kind** and **IconColor** on each menu item in the Properties window, or use it in code:
+
+```csharp
+using LucideSharp.WinForms;
+
+var icons = new LucideMenuIcons(components) { IconColor = Color.DimGray, IconSize = 16 };
+
+icons.SetKind(cutMenuItem, LucideKind.Scissors);
+icons.SetKind(deleteMenuItem, LucideKind.Trash_2);
+icons.SetIconColor(deleteMenuItem, Color.Firebrick); // only this item
+
+icons.IconColor = Color.White;       // e.g. for a dark theme: redraws all other icons
+icons.SetKind(cutMenuItem, null);    // removes the icon and restores the item's own image
+```
+
+Pass the form's `components` container, as above, so that the icons are disposed with the form.
 
 ### Icon size on tool strips
 
@@ -284,7 +304,7 @@ GitHub Actions automatically builds and packs the library on every push to `main
 ### Release workflow
 
 ```bash
-# Bump version in src/LucideSharp.WinForms/LucideSharp.WinForms.csproj, commit, then:
+# Bump version in src/LucideSharp.WinForms/LucideSharp.WinForms.csproj, update CHANGELOG.md, commit, then:
 git tag v1.0.2
 git push origin v1.0.2
 ```
@@ -310,6 +330,7 @@ The sample demonstrates:
 - Live `LucideIcon` preview with size, color, stroke, flip, spin, and renderer switching
 - Static `Lucide.GetImage()` usage
 - `IconButton`, `IconToolStripButton`, `IconDropDownButton`, `IconToolStripSplitButton`, and `IconToolStripMenuItem` integration
+- A context menu on the preview icon, with icons from `LucideMenuIcons`
 - Cache clearing
 
 ## Project Structure
@@ -326,6 +347,10 @@ LucideSharp/
 ├── .github/workflows/ci.yml     # Build, pack, and publish
 └── README.md
 ```
+
+## Changelog
+
+See [CHANGELOG.md](https://github.com/kushanp/LucideSharp/blob/main/CHANGELOG.md).
 
 ## License
 

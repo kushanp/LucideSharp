@@ -12,75 +12,75 @@ public partial class Form1 : Form
     private readonly ComboBox _flipCombo;
     private readonly CheckBox _spinCheck;
     private readonly Button _colorButton;
-    private readonly Label _statusLabel;
+    private readonly ToolStripStatusLabel _statusLabel;
     private readonly ToolStrip _toolStrip;
 
     public Form1()
     {
         InitializeComponent();
         Text = "LucideSharp WinForms Sample";
-        Size = new Size(960, 640);
-        StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(248, 249, 252);
         Font = new Font("Segoe UI", 9F);
+        BackColor = Color.FromArgb(248, 249, 252);
+        ClientSize = LogicalToDeviceUnits(new Size(960, 540));
+        MinimumSize = LogicalToDeviceUnits(new Size(840, 540));
+        StartPosition = FormStartPosition.CenterScreen;
 
         var title = new Label
         {
             Text = "LucideSharp Demo",
             Font = new Font("Segoe UI Semibold", 18F),
             AutoSize = true,
-            Location = new Point(24, 20)
+            Margin = Scaled(6, 0, 6, 8)
         };
-        Controls.Add(title);
 
+        var previewCard = CreateCard("LucideIcon control");
         _previewIcon = new LucideIcon
         {
             Kind = LucideKind.Heart,
             IconSize = 96,
             ForeColor = Color.FromArgb(220, 38, 38),
-            Location = new Point(48, 80),
-            Size = new Size(160, 160)
+            Dock = DockStyle.Fill,
+            ContextMenuStrip = CreatePreviewMenu()
         };
-        Controls.Add(_previewIcon);
-
-        var settingsPanel = new Panel
+        AddRow(previewCard, _previewIcon, SizeType.Percent);
+        AddRow(previewCard, new Label
         {
-            Location = new Point(260, 72),
-            Size = new Size(360, 360),
-            BackColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle
-        };
-        Controls.Add(settingsPanel);
+            Text = "Right-click the icon for a menu",
+            ForeColor = Color.DimGray,
+            AutoSize = true,
+            Anchor = AnchorStyles.None
+        });
 
-        _iconCombo = AddLabeledCombo(settingsPanel, "Icon", 16, LucideKind.Heart, LucideKind.Star, LucideKind.Settings, LucideKind.Search, LucideKind.LoaderCircle);
+        var settingsCard = CreateCard("Settings", columns: 2);
+        _iconCombo = AddLabeledCombo(settingsCard, "Icon", LucideKind.Heart, LucideKind.Star, LucideKind.Settings, LucideKind.Search, LucideKind.LoaderCircle);
         _iconCombo.SelectedIndexChanged += (_, _) =>
         {
             _previewIcon.Kind = (LucideKind)_iconCombo.SelectedItem!;
             UpdateStatus();
         };
 
-        _sizeTrack = AddLabeledTrackBar(settingsPanel, "Size", 72, 16, 128, 96);
+        _sizeTrack = AddLabeledTrackBar(settingsCard, "Size", 16, 128, 96, tickFrequency: 16);
         _sizeTrack.ValueChanged += (_, _) =>
         {
             _previewIcon.IconSize = _sizeTrack.Value;
             UpdateStatus();
         };
 
-        _strokeTrack = AddLabeledTrackBar(settingsPanel, "Stroke Width", 128, 1, 4, 2);
+        _strokeTrack = AddLabeledTrackBar(settingsCard, "Stroke width", 1, 4, 2, tickFrequency: 1);
         _strokeTrack.ValueChanged += (_, _) =>
         {
             _previewIcon.StrokeWidth = _strokeTrack.Value;
             UpdateStatus();
         };
 
-        _rendererCombo = AddLabeledCombo(settingsPanel, "Renderer", 184, RenderEngine.SvgSkia, RenderEngine.ClassicSvg);
+        _rendererCombo = AddLabeledCombo(settingsCard, "Renderer", RenderEngine.SvgSkia, RenderEngine.ClassicSvg);
         _rendererCombo.SelectedIndexChanged += (_, _) =>
         {
             _previewIcon.RenderEngine = (RenderEngine)_rendererCombo.SelectedItem!;
             UpdateStatus();
         };
 
-        _flipCombo = AddLabeledCombo(settingsPanel, "Flip", 240, FlipMode.None, FlipMode.Horizontal, FlipMode.Vertical, FlipMode.Both);
+        _flipCombo = AddLabeledCombo(settingsCard, "Flip", FlipMode.None, FlipMode.Horizontal, FlipMode.Vertical, FlipMode.Both);
         _flipCombo.SelectedIndexChanged += (_, _) =>
         {
             _previewIcon.Flip = (FlipMode)_flipCombo.SelectedItem!;
@@ -90,21 +90,21 @@ public partial class Form1 : Form
         _spinCheck = new CheckBox
         {
             Text = "Spin",
-            Location = new Point(16, 296),
-            AutoSize = true
+            AutoSize = true,
+            Anchor = AnchorStyles.Left
         };
         _spinCheck.CheckedChanged += (_, _) =>
         {
             _previewIcon.Spin = _spinCheck.Checked;
             UpdateStatus();
         };
-        settingsPanel.Controls.Add(_spinCheck);
 
         _colorButton = new Button
         {
-            Text = "Pick Color",
-            Location = new Point(120, 292),
-            Size = new Size(110, 30)
+            Text = "Pick color…",
+            AutoSize = true,
+            Padding = Scaled(8, 2, 8, 2),
+            Anchor = AnchorStyles.Left
         };
         _colorButton.Click += (_, _) =>
         {
@@ -115,40 +115,24 @@ public partial class Form1 : Form
                 UpdateStatus();
             }
         };
-        settingsPanel.Controls.Add(_colorButton);
+        AddRow(settingsCard, _spinCheck, _colorButton);
+        AddFiller(settingsCard);
 
-        var staticPanel = new Panel
-        {
-            Location = new Point(640, 72),
-            Size = new Size(280, 360),
-            BackColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle
-        };
-        Controls.Add(staticPanel);
-
-        var staticTitle = new Label
-        {
-            Text = "Static API",
-            Font = new Font("Segoe UI Semibold", 11F),
-            Location = new Point(16, 12),
-            AutoSize = true
-        };
-        staticPanel.Controls.Add(staticTitle);
-
+        var staticCard = CreateCard("Static API");
         var staticPicture = new PictureBox
         {
-            Location = new Point(16, 48),
-            Size = new Size(96, 96),
+            Dock = DockStyle.Fill,
             SizeMode = PictureBoxSizeMode.CenterImage,
             Image = Lucide.GetImage(LucideKind.Star, 72, Color.Goldenrod)
         };
-        staticPanel.Controls.Add(staticPicture);
+        AddRow(staticCard, staticPicture, SizeType.Percent);
 
         var refreshStaticButton = new Button
         {
-            Text = "Refresh Static Image",
-            Location = new Point(16, 160),
-            Size = new Size(240, 32)
+            Text = "Refresh static image",
+            AutoSize = true,
+            Padding = Scaled(8, 2, 8, 2),
+            Dock = DockStyle.Fill
         };
         refreshStaticButton.Click += (_, _) =>
         {
@@ -162,26 +146,27 @@ public partial class Form1 : Form
                 (FlipMode)_flipCombo.SelectedItem!,
                 (RenderEngine)_rendererCombo.SelectedItem!);
         };
-        staticPanel.Controls.Add(refreshStaticButton);
+        AddRow(staticCard, refreshStaticButton);
 
         var clearCacheButton = new Button
         {
-            Text = "Clear Bitmap Cache",
-            Location = new Point(16, 204),
-            Size = new Size(240, 32)
+            Text = "Clear bitmap cache",
+            AutoSize = true,
+            Padding = Scaled(8, 2, 8, 2),
+            Dock = DockStyle.Fill
         };
         clearCacheButton.Click += (_, _) =>
         {
             Lucide.ClearCache();
             UpdateStatus("Bitmap cache cleared.");
         };
-        staticPanel.Controls.Add(clearCacheButton);
+        AddRow(staticCard, clearCacheButton);
 
         _toolStrip = new ToolStrip
         {
-            Location = new Point(24, 460),
-            Size = new Size(900, 28),
-            GripStyle = ToolStripGripStyle.Hidden
+            Dock = DockStyle.Top,
+            GripStyle = ToolStripGripStyle.Hidden,
+            Padding = Scaled(8, 2, 8, 2)
         };
 
         _toolStrip.Items.Add(new IconToolStripButton
@@ -255,13 +240,12 @@ public partial class Form1 : Form
 
         _toolStrip.Items.Add(new ToolStripSeparator());
         _toolStrip.Items.Add(new ToolStripLabel("ToolStrip icons via IconToolStripButton / IconDropDownButton / IconToolStripSplitButton"));
-        Controls.Add(_toolStrip);
 
         var buttonRow = new FlowLayoutPanel
         {
-            Location = new Point(24, 510),
-            Size = new Size(900, 56),
-            WrapContents = false
+            AutoSize = true,
+            Dock = DockStyle.Fill,
+            Margin = Scaled(6, 10, 6, 0)
         };
 
         foreach (var kind in new[] { LucideKind.Heart, LucideKind.Star, LucideKind.Settings, LucideKind.Search })
@@ -272,12 +256,12 @@ public partial class Form1 : Form
                 Kind = kind,
                 IconColor = Color.White,
                 IconSize = 20,
-                Size = new Size(150, 40),
+                Size = LogicalToDeviceUnits(new Size(130, 36)),
                 TextImageRelation = TextImageRelation.ImageBeforeText,
                 BackColor = Color.FromArgb(37, 99, 235),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Margin = new Padding(0, 0, 12, 0)
+                Margin = Scaled(0, 0, 12, 0)
             };
             button.FlatAppearance.BorderSize = 0;
             button.Click += (_, _) =>
@@ -289,49 +273,143 @@ public partial class Form1 : Form
             buttonRow.Controls.Add(button);
         }
 
-        Controls.Add(buttonRow);
+        var cards = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Margin = Padding.Empty };
+        cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+        cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
+        cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 28));
+        cards.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        cards.Controls.AddRange(new Control[] { previewCard, settingsCard, staticCard });
 
-        _statusLabel = new Label
-        {
-            Location = new Point(24, 580),
-            AutoSize = true,
-            ForeColor = Color.DimGray
-        };
-        Controls.Add(_statusLabel);
+        var page = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = Scaled(14, 12, 14, 12) };
+        AddRow(page, title);
+        AddRow(page, cards, SizeType.Percent);
+        AddRow(page, buttonRow);
+
+        _statusLabel = new ToolStripStatusLabel { ForeColor = Color.DimGray };
+        var statusStrip = new StatusStrip();
+        statusStrip.Items.Add(_statusLabel);
+
+        // Docking starts with the control added last, so the page fills what the strips leave over.
+        Controls.Add(page);
+        Controls.Add(statusStrip);
+        Controls.Add(_toolStrip);
 
         UpdateStatus();
     }
 
-    private static ComboBox AddLabeledCombo<T>(Control parent, string label, int top, params T[] items)
+    /// <summary>Ordinary menu items that get their icons from one <see cref="LucideMenuIcons"/> component.</summary>
+    private ContextMenuStrip CreatePreviewMenu()
     {
-        parent.Controls.Add(new Label { Text = label, Location = new Point(16, top), AutoSize = true });
+        components ??= new System.ComponentModel.Container();
+        var menu = new ContextMenuStrip(components);
+        var icons = new LucideMenuIcons(components) { IconColor = Color.SteelBlue };
+
+        var pickColor = new ToolStripMenuItem("Pick color…", null, (_, _) => _colorButton.PerformClick());
+        var toggleSpin = new ToolStripMenuItem("Toggle spin", null, (_, _) => _spinCheck.Checked = !_spinCheck.Checked);
+        var clearCache = new ToolStripMenuItem("Clear bitmap cache", null, (_, _) =>
+        {
+            Lucide.ClearCache();
+            UpdateStatus("Bitmap cache cleared.");
+        });
+        menu.Items.AddRange(new ToolStripItem[] { pickColor, toggleSpin, new ToolStripSeparator(), clearCache });
+
+        icons.SetKind(pickColor, LucideKind.Palette);
+        icons.SetKind(toggleSpin, LucideKind.RefreshCw);
+        icons.SetKind(clearCache, LucideKind.Trash_2);
+        icons.SetIconColor(clearCache, Color.Firebrick);
+        return menu;
+    }
+
+    private Padding Scaled(int left, int top, int right, int bottom) => new(
+        LogicalToDeviceUnits(left), LogicalToDeviceUnits(top), LogicalToDeviceUnits(right), LogicalToDeviceUnits(bottom));
+
+    /// <summary>Creates a white, bordered table with a heading. Add content with <c>AddRow</c>.</summary>
+    private TableLayoutPanel CreateCard(string heading, int columns = 1)
+    {
+        var card = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = columns,
+            BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle,
+            Margin = Scaled(6, 0, 6, 0),
+            Padding = Scaled(12, 10, 12, 10)
+        };
+        if (columns == 2)
+        {
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        }
+
+        card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+        var label = new Label
+        {
+            Text = heading,
+            Font = new Font("Segoe UI Semibold", 11F),
+            AutoSize = true,
+            Margin = Scaled(3, 0, 3, 10)
+        };
+        AddRow(card, label);
+        card.SetColumnSpan(label, columns);
+        return card;
+    }
+
+    private static void AddRow(TableLayoutPanel table, Control control, SizeType height = SizeType.AutoSize)
+    {
+        table.RowStyles.Add(new RowStyle(height, 100));
+        table.Controls.Add(control, 0, table.RowCount++);
+    }
+
+    private static void AddRow(TableLayoutPanel table, Control left, Control right)
+    {
+        var row = table.RowCount;
+        AddRow(table, left);
+        table.Controls.Add(right, 1, row);
+    }
+
+    /// <summary>Takes the remaining height, so that the rows above stay together.</summary>
+    private static void AddFiller(TableLayoutPanel table) =>
+        AddRow(table, new Panel { Size = Size.Empty, Margin = Padding.Empty }, SizeType.Percent);
+
+    private ComboBox AddLabeledCombo<T>(TableLayoutPanel card, string label, params T[] items)
+    {
         var combo = new ComboBox
         {
-            Location = new Point(120, top - 4),
-            Width = 210,
+            Dock = DockStyle.Fill,
+            Margin = Scaled(3, 6, 3, 6),
             DropDownStyle = ComboBoxStyle.DropDownList
         };
         combo.Items.AddRange(items.Cast<object>().ToArray());
         combo.SelectedIndex = 0;
-        parent.Controls.Add(combo);
+        AddRow(card, CreateFieldLabel(label), combo);
         return combo;
     }
 
-    private static TrackBar AddLabeledTrackBar(Control parent, string label, int top, int min, int max, int value)
+    private TrackBar AddLabeledTrackBar(TableLayoutPanel card, string label, int min, int max, int value, int tickFrequency)
     {
-        parent.Controls.Add(new Label { Text = label, Location = new Point(16, top), AutoSize = true });
         var track = new TrackBar
         {
-            Location = new Point(120, top - 8),
-            Width = 210,
+            Dock = DockStyle.Fill,
             Minimum = min,
             Maximum = max,
-            TickFrequency = 8,
+            TickFrequency = tickFrequency,
             Value = value
         };
-        parent.Controls.Add(track);
+
+        // The slider sits above its tick marks, so move the label up to match.
+        var fieldLabel = CreateFieldLabel(label);
+        fieldLabel.Margin = Scaled(3, 0, 16, 20);
+        AddRow(card, fieldLabel, track);
         return track;
     }
+
+    private Label CreateFieldLabel(string text) => new()
+    {
+        Text = text,
+        AutoSize = true,
+        Anchor = AnchorStyles.Left,
+        Margin = Scaled(3, 0, 16, 0)
+    };
 
     private void UpdateStatus(string? message = null)
     {
